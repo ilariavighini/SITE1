@@ -338,11 +338,178 @@
         .ground-shadow {
             width: 190px;
             height: 16px;
-            margin-top: 7px;
+            margin-top: 48px;
             border-radius: 50%;
             background: rgb(111 87 68 / 11%);
             filter: blur(9px);
             animation: shadow 5s ease-in-out infinite;
+        }
+
+        .figure-body {
+            position: absolute;
+            z-index: 0;
+            top: 48%;
+            left: 50%;
+            width: 62%;
+            height: 52%;
+            pointer-events: none;
+            transform: translateX(-50%);
+            transform-style: preserve-3d;
+        }
+
+        .figure-backpack,
+        .figure-torso,
+        .figure-limb {
+            position: absolute;
+            transform-style: preserve-3d;
+        }
+
+        .figure-backpack {
+            top: 25%;
+            left: 23%;
+            width: 54%;
+            height: 49%;
+            border: 2px solid rgb(238 250 255 / 70%);
+            border-radius: 30%;
+            background: linear-gradient(110deg, #56728f, #a9c5d6 45%, #526985);
+            box-shadow: inset -9px -5px 12px rgb(22 37 64 / 35%), 5px 4px 8px rgb(15 26 48 / 25%);
+            transform: translateZ(-18px);
+        }
+
+        .figure-torso {
+            z-index: 1;
+            top: 16%;
+            left: 24%;
+            width: 52%;
+            height: 70%;
+            border: 2px solid rgb(230 247 255 / 78%);
+            border-radius: 42% 42% 30% 30%;
+            background:
+                radial-gradient(ellipse at 34% 18%, rgb(255 255 255 / 68%), transparent 29%),
+                linear-gradient(105deg, #344d76, #89b5d0 42%, #47628d 77%, #273c64);
+            box-shadow: inset 8px 0 12px rgb(255 255 255 / 23%), inset -12px -8px 13px rgb(15 25 54 / 38%), 0 9px 13px rgb(17 24 48 / 24%);
+            transform: translateZ(8px);
+        }
+
+        .figure-torso::before {
+            position: absolute;
+            top: 19%;
+            left: 29%;
+            width: 42%;
+            height: 32%;
+            border: 2px solid rgb(239 251 255 / 76%);
+            border-radius: 22%;
+            background: linear-gradient(140deg, #d8f6ff, #76c6e8 58%, #4276a4);
+            box-shadow: inset 0 2px 5px rgb(255 255 255 / 70%), 0 3px 4px rgb(20 37 64 / 35%);
+            content: "";
+        }
+
+        .figure-torso::after {
+            position: absolute;
+            top: 58%;
+            left: 43%;
+            width: 14%;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: #f9d66b;
+            box-shadow: 0 0 8px #f9d66b, 0 17px 0 -1px #74e6ec, 0 17px 7px #74e6ec;
+            content: "";
+        }
+
+        .figure-limb {
+            z-index: 2;
+            border: 2px solid rgb(237 249 255 / 74%);
+            background:
+                radial-gradient(ellipse at 30% 20%, rgb(255 255 255 / 65%), transparent 35%),
+                linear-gradient(105deg, #3c5880, #9fc2d6 48%, #405880);
+            box-shadow: inset -6px -4px 7px rgb(17 30 55 / 32%), 3px 4px 6px rgb(15 25 48 / 22%);
+        }
+
+        .figure-arm {
+            top: 19%;
+            width: 28%;
+            height: 47%;
+            border-radius: 48% 48% 38% 38%;
+            transform-origin: 50% 12%;
+        }
+
+        .figure-arm::after {
+            position: absolute;
+            bottom: -8%;
+            left: 13%;
+            width: 74%;
+            height: 28%;
+            border: 2px solid rgb(241 250 255 / 78%);
+            border-radius: 48%;
+            background: linear-gradient(145deg, #d8edf4, #718daa 72%, #526b89);
+            box-shadow: inset -4px -3px 5px rgb(20 31 53 / 24%);
+            content: "";
+            transform: translateZ(5px);
+        }
+
+        .figure-arm-left {
+            left: 1%;
+            rotate: 12deg;
+            animation: arm-swing 2.6s ease-in-out infinite;
+        }
+
+        .figure-arm-right {
+            right: 1%;
+            rotate: -12deg;
+            animation: arm-swing 2.6s ease-in-out -1.3s infinite reverse;
+        }
+
+        .figure-leg {
+            top: 68%;
+            width: 27%;
+            height: 35%;
+            border-radius: 25% 25% 38% 38%;
+            transform-origin: 50% 12%;
+        }
+
+        .figure-leg::after {
+            position: absolute;
+            bottom: -9%;
+            left: -13%;
+            width: 126%;
+            height: 35%;
+            border: 2px solid rgb(237 249 255 / 80%);
+            border-radius: 45% 45% 35% 35%;
+            background: linear-gradient(150deg, #d8edf4, #728ca8 68%, #40577c);
+            box-shadow: inset -5px -4px 5px rgb(20 31 53 / 24%), 0 3px 5px rgb(17 28 51 / 25%);
+            content: "";
+            transform: translateZ(8px);
+        }
+
+        .figure-leg-left {
+            left: 24%;
+            animation: leg-step 1.25s ease-in-out infinite;
+        }
+
+        .figure-leg-right {
+            right: 24%;
+            animation: leg-step 1.25s ease-in-out -0.625s infinite;
+        }
+
+        .alien-body .figure-torso {
+            background:
+                radial-gradient(ellipse at 34% 18%, rgb(255 255 255 / 68%), transparent 29%),
+                linear-gradient(105deg, #315c70, #68b9b3 42%, #427c8b 77%, #294b68);
+        }
+
+        .alien-body .figure-torso::before {
+            background: linear-gradient(140deg, #e0fff0, #80e2d4 58%, #459eaa);
+        }
+
+        .alien-body .figure-torso::after {
+            background: #ffc96a;
+            box-shadow: 0 0 8px #ffc96a, 0 17px 0 -1px #b1f38d, 0 17px 7px #b1f38d;
+        }
+
+        .alien-body .figure-limb {
+            background:
+                radial-gradient(ellipse at 30% 20%, rgb(255 255 255 / 65%), transparent 35%),
+                linear-gradient(105deg, #356477, #84c9bd 48%, #386b7d);
         }
 
         #eye-left,
@@ -400,6 +567,16 @@
         @keyframes shadow {
             0%, 100% { scale: 1; opacity: 0.8; }
             50% { scale: 0.92; opacity: 0.55; }
+        }
+
+        @keyframes arm-swing {
+            0%, 100% { rotate: 12deg; }
+            50% { rotate: -17deg; }
+        }
+
+        @keyframes leg-step {
+            0%, 100% { rotate: 8deg; }
+            50% { rotate: -12deg; }
         }
 
         @keyframes tongue-wiggle {
@@ -483,6 +660,14 @@
             <div class="characters" id="characters">
                 <div class="bear" id="bear">
                     <div class="rocket-flame" aria-hidden="true"></div>
+                    <div class="figure-body bear-body" aria-hidden="true">
+                        <div class="figure-backpack"></div>
+                        <div class="figure-limb figure-arm figure-arm-left"></div>
+                        <div class="figure-limb figure-arm figure-arm-right"></div>
+                        <div class="figure-torso"></div>
+                        <div class="figure-limb figure-leg figure-leg-left"></div>
+                        <div class="figure-limb figure-leg figure-leg-right"></div>
+                    </div>
                     <div class="head" id="head">
                         <svg viewBox="0 0 400 360" role="img" aria-labelledby="bear-title">
                             <title id="bear-title">Testa di un orsetto sorridente con casco spaziale</title>
@@ -541,6 +726,14 @@
                 </div>
                 <div class="alien" id="alien">
                     <div class="rocket-flame alien-rocket-flame" aria-hidden="true"></div>
+                    <div class="figure-body alien-body" aria-hidden="true">
+                        <div class="figure-backpack"></div>
+                        <div class="figure-limb figure-arm figure-arm-left"></div>
+                        <div class="figure-limb figure-arm figure-arm-right"></div>
+                        <div class="figure-torso"></div>
+                        <div class="figure-limb figure-leg figure-leg-left"></div>
+                        <div class="figure-limb figure-leg figure-leg-right"></div>
+                    </div>
                     <svg viewBox="0 0 400 360" role="img" aria-labelledby="alien-title">
                         <title id="alien-title">Alieno verde sorridente con occhi grandi</title>
                         <defs>
@@ -579,7 +772,7 @@
                     <div class="ground-shadow" aria-hidden="true"></div>
                 </div>
             </div>
-            <p class="hint">Passa sull'orsetto per la linguaccia | Clicca l'orso per il decollo | Doppio clic alieno: partenza insieme | Clicca un asteroide per farlo cadere</p>
+            <p class="hint">Le figure esplorano lo spazio e seguono il cursore | Passa sull'orsetto per la linguaccia | Clicca l'orso per il decollo | Doppio clic alieno: partenza insieme | Clicca un asteroide per farlo cadere</p>
         </section>
     </main>
     <script>
@@ -606,6 +799,8 @@
         };
         const bearPosition = { x: 0, y: 0 };
         const alienPosition = { x: 0, y: 0 };
+        const bearFigurePose = { x: 0, y: 0, z: 0, rotateX: 0, rotateY: 0, rotateZ: 0 };
+        const alienFigurePose = { x: 0, y: 0, z: 0, rotateX: 0, rotateY: 0, rotateZ: 0 };
         const headPose = { x: 0, y: 0, z: 0 };
         const eyesPose = { x: 0, y: 0 };
         const alienEyesPose = { x: 0, y: 0 };
@@ -853,16 +1048,47 @@
                     }
                 }
             } else {
-                const travelX = pointer.x * Math.min(window.innerWidth * 0.23, 180);
-                const travelY = pointer.y * Math.min(window.innerHeight * 0.2, 120);
+                const gap = Number.parseFloat(getComputedStyle(characters).columnGap) || 0;
+                const pairWidth = bear.offsetWidth + alien.offsetWidth + gap;
+                const maxTravelX = Math.max(12, Math.min(window.innerWidth * 0.2, (window.innerWidth - pairWidth) / 2 - 8));
+                const maxTravelY = Math.max(8, Math.min(window.innerHeight * 0.13, (window.innerHeight - 520) / 2));
+                const wander = reducedMotion ? 0 : 1;
+                const bearWanderX = Math.sin(time * 0.00043) * maxTravelX * 0.32 * wander;
+                const bearWanderY = Math.sin(time * 0.00057 + 0.8) * maxTravelY * 0.22 * wander;
+                const alienWanderX = Math.sin(time * 0.00043 + 2.2) * maxTravelX * 0.32 * wander;
+                const alienWanderY = Math.sin(time * 0.00057 + 2.8) * maxTravelY * 0.22 * wander;
+                const bearTargetX = pointer.x * maxTravelX * 0.58 + bearWanderX;
+                const bearTargetY = pointer.y * maxTravelY * 0.65 + bearWanderY;
+                const alienTargetX = pointer.x * maxTravelX * 0.52 + alienWanderX;
+                const alienTargetY = pointer.y * maxTravelY * 0.58 + alienWanderY;
                 const travelEase = reducedMotion ? 1 : 1 - Math.exp(-elapsed / 280);
                 const alienTravelEase = reducedMotion ? 1 : 1 - Math.exp(-elapsed / 720);
-                bearPosition.x += (travelX - bearPosition.x) * travelEase;
-                bearPosition.y += (travelY - bearPosition.y) * travelEase;
-                bear.style.transform = `translate3d(${bearPosition.x}px, ${bearPosition.y}px, 0)`;
-                alienPosition.x += (travelX - alienPosition.x) * alienTravelEase;
-                alienPosition.y += (travelY - alienPosition.y) * alienTravelEase;
-                alien.style.transform = `translate3d(${alienPosition.x}px, ${alienPosition.y}px, 0)`;
+                bearPosition.x += (bearTargetX - bearPosition.x) * travelEase;
+                bearPosition.y += (bearTargetY - bearPosition.y) * travelEase;
+                alienPosition.x += (alienTargetX - alienPosition.x) * alienTravelEase;
+                alienPosition.y += (alienTargetY - alienPosition.y) * alienTravelEase;
+
+                const bearPoseTargets = {
+                    z: reducedMotion ? 0 : 24 + Math.sin(time * 0.0007) * 18,
+                    rotateX: -pointer.y * 10 + Math.sin(time * 0.00065) * 2 * wander,
+                    rotateY: pointer.x * 16 + Math.cos(time * 0.0005) * 5 * wander,
+                    rotateZ: Math.sin(time * 0.0008) * 3 * wander - pointer.x * pointer.y * 5
+                };
+                const alienPoseTargets = {
+                    z: reducedMotion ? 0 : 24 + Math.sin(time * 0.0007 + 2) * 18,
+                    rotateX: -pointer.y * 9 + Math.sin(time * 0.00065 + 2) * 2 * wander,
+                    rotateY: pointer.x * 14 + Math.cos(time * 0.0005 + 2) * 5 * wander,
+                    rotateZ: Math.sin(time * 0.0008 + 2) * 3 * wander - pointer.x * pointer.y * 4
+                };
+
+                Object.keys(bearPoseTargets).forEach((key) => {
+                    bearFigurePose[key] += (bearPoseTargets[key] - bearFigurePose[key]) * travelEase;
+                });
+                Object.keys(alienPoseTargets).forEach((key) => {
+                    alienFigurePose[key] += (alienPoseTargets[key] - alienFigurePose[key]) * alienTravelEase;
+                });
+                bear.style.transform = `translate3d(${bearPosition.x}px, ${bearPosition.y}px, ${bearFigurePose.z}px) rotateX(${bearFigurePose.rotateX}deg) rotateY(${bearFigurePose.rotateY}deg) rotateZ(${bearFigurePose.rotateZ}deg)`;
+                alien.style.transform = `translate3d(${alienPosition.x}px, ${alienPosition.y}px, ${alienFigurePose.z}px) rotateX(${alienFigurePose.rotateX}deg) rotateY(${alienFigurePose.rotateY}deg) rotateZ(${alienFigurePose.rotateZ}deg)`;
             }
 
             const bearBounds = bear.getBoundingClientRect();
