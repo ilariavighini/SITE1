@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Un orsetto curioso</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            background: #10152d;
+            color: #eef4ff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 280px;
+            min-height: 100vh;
+            min-height: 100svh;
+            margin: 0;
+            overflow: hidden;
+            background: #10152d;
+        }
+
+        main {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            min-height: 100vh;
+            min-height: 100svh;
+            place-items: center;
+            padding: 2rem 1rem;
+        }
+
+        .space-background {
+            position: fixed;
+            z-index: 0;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse at 50% 42%, rgb(80 75 153 / 27%), transparent 48%),
+                linear-gradient(145deg, #10152d, #171a39 58%, #10152d);
+        }
+
+        .stars {
+            position: absolute;
+            z-index: 0;
+            inset: 0;
+            background-image:
+                radial-gradient(1.5px 1.5px at 12% 21%, #fff 60%, transparent),
+                radial-gradient(2px 2px at 78% 16%, #dce8ff 60%, transparent),
+                radial-gradient(1px 1px at 65% 71%, #fff 60%, transparent),
+                radial-gradient(1.5px 1.5px at 29% 78%, #cbd9ff 60%, transparent),
+                radial-gradient(1px 1px at 91% 52%, #fff 60%, transparent),
+                radial-gradient(1px 1px at 48% 11%, #fff 60%, transparent),
+                radial-gradient(1.5px 1.5px at 7% 61%, #dce8ff 60%, transparent),
+                radial-gradient(1px 1px at 57% 91%, #fff 60%, transparent);
+            background-size: 390px 320px;
+            animation: star-twinkle 4s ease-in-out infinite alternate;
+        }
+
+        .earth {
+            position: absolute;
+            z-index: 1;
+            right: clamp(-90px, -5vw, -35px);
+            bottom: clamp(-130px, -12vw, -55px);
+            width: clamp(190px, 38vw, 440px);
+            aspect-ratio: 1;
+            border: 2px solid rgb(153 222 255 / 75%);
+            border-radius: 50%;
+            background:
+                radial-gradient(ellipse at 33% 34%, #85d88d 0 7%, transparent 8%),
+                radial-gradient(ellipse at 57% 47%, #6fca83 0 9%, transparent 10%),
+                radial-gradient(ellipse at 42% 65%, #82d58a 0 8%, transparent 9%),
+                radial-gradient(circle at 34% 30%, #66c5ff, #2675c2 48%, #15366f 78%);
+            box-shadow:
+                0 0 22px 5px rgb(87 181 255 / 48%),
+                inset -28px -20px 45px rgb(7 17 51 / 65%);
+            opacity: 0.88;
+        }
+
+        .asteroid {
+            position: absolute;
+            z-index: 1;
+            top: var(--asteroid-top);
+            left: -12vw;
+            width: var(--asteroid-size);
+            aspect-ratio: 1.2;
+            border: 1px solid rgb(238 204 164 / 55%);
+            border-radius: 34% 57% 42% 62%;
+            background: linear-gradient(140deg, #c8a78d, #766b7d 62%, #514b65);
+            box-shadow: inset -7px -5px 0 rgb(35 37 62 / 28%), 0 0 13px rgb(193 161 181 / 20%);
+            animation: asteroid-pass var(--asteroid-duration) linear var(--asteroid-delay) infinite;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .asteroid::before,
+        .asteroid::after {
+            position: absolute;
+            content: "";
+            border-radius: 50%;
+            background: rgb(56 53 73 / 48%);
+        }
+
+        .asteroid::before {
+            top: 25%;
+            left: 25%;
+            width: 20%;
+            aspect-ratio: 1;
+        }
+
+        .asteroid::after {
+            right: 19%;
+            bottom: 20%;
+            width: 13%;
+            aspect-ratio: 1;
+        }
+
+        .fracture {
+            position: fixed;
+            z-index: 8;
+            width: 108px;
+            height: 108px;
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(0.35);
+            animation: fracture-life 2s ease-out both;
+        }
+
+        .fracture path {
+            fill: none;
+            stroke: #c9dfff;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-width: 3;
+            filter: drop-shadow(0 0 5px #8bdcff);
+        }
+
+        .asteroid-one {
+            --asteroid-top: 15%;
+            --asteroid-size: 30px;
+            --asteroid-duration: 19s;
+            --asteroid-delay: -12s;
+        }
+
+        .asteroid-two {
+            --asteroid-top: 72%;
+            --asteroid-size: 21px;
+            --asteroid-duration: 24s;
+            --asteroid-delay: -7s;
+        }
+
+        .asteroid-three {
+            --asteroid-top: 34%;
+            --asteroid-size: 17px;
+            --asteroid-duration: 16s;
+            --asteroid-delay: -4s;
+        }
+
+        .asteroid-four {
+            --asteroid-top: 57%;
+            --asteroid-size: 25px;
+            --asteroid-duration: 22s;
+            --asteroid-delay: -18s;
+        }
+
+        .magic-trail {
+            position: absolute;
+            z-index: 2;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .scene {
+            position: relative;
+            display: grid;
+            width: min(100%, 850px);
+            justify-items: center;
+            perspective: 900px;
+            isolation: isolate;
+        }
+
+        .characters {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(0px, 3vw, 26px);
+            width: 100%;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .caption {
+            margin: 0 0 1.6rem;
+            color: #d2c3ff;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.19em;
+            text-transform: uppercase;
+        }
+
+        .bear {
+            position: relative;
+            display: grid;
+            width: min(42vw, 340px);
+            flex: 0 1 min(42vw, 340px);
+            justify-items: center;
+            transform-style: preserve-3d;
+            cursor: pointer;
+            will-change: transform;
+        }
+
+        .alien {
+            position: relative;
+            display: grid;
+            width: min(42vw, 340px);
+            flex: 0 1 min(42vw, 340px);
+            justify-items: center;
+            transform-style: preserve-3d;
+            animation: float 5s ease-in-out -2.5s infinite;
+            cursor: pointer;
+        }
+
+        .alien svg {
+            display: block;
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            overflow: visible;
+            filter: drop-shadow(0 22px 18px rgb(87 63 47 / 12%));
+        }
+
+        .alien-pupil {
+            will-change: transform;
+        }
+
+        .alien-eye {
+            fill: #f7fbff;
+            stroke: #348e65;
+            stroke-width: 5;
+        }
+
+        .alien-pupil {
+            fill: #182440;
+        }
+
+        .alien-eye-glint {
+            fill: #fff;
+        }
+
+        .alien-smile {
+            fill: none;
+            stroke: #276646;
+            stroke-linecap: round;
+            stroke-width: 7;
+        }
+
+        .rocket-flame {
+            position: absolute;
+            z-index: 0;
+            top: 81%;
+            left: 50%;
+            width: 76px;
+            height: 150px;
+            border-radius: 48% 48% 50% 50%;
+            background: linear-gradient(180deg, #fff8c4 0%, #72eaff 23%, #8d78ff 58%, transparent 100%);
+            filter: blur(7px);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(-50%) scaleY(0.25);
+            transform-origin: 50% 0;
+        }
+
+        .rocket-flame::after {
+            position: absolute;
+            inset: 0 22px 18px;
+            border-radius: 50% 50% 45% 45%;
+            background: linear-gradient(180deg, #fff 0%, #fff7ad 28%, #51dfff 70%, transparent);
+            content: "";
+            filter: blur(3px);
+        }
+
+        .bear.is-launching {
+            cursor: default;
+        }
+
+        .bear.is-launching .rocket-flame {
+            opacity: 0.95;
+            animation: rocket-thrust 140ms ease-in-out infinite alternate;
+        }
+
+        .characters.is-pair-launching .bear {
+            animation: bear-pair-launch 4.2s ease-in-out both;
+        }
+
+        .characters.is-pair-launching .alien {
+            animation: alien-pair-launch 4.2s ease-in-out both;
+        }
+
+        .characters.is-pair-launching .rocket-flame,
+        .characters.is-pair-launching .alien-rocket-flame {
+            opacity: 0.95;
+            animation: rocket-thrust 140ms ease-in-out infinite alternate;
+        }
+
+        .characters.is-pair-launching .alien-rocket-flame {
+            z-index: 0;
+        }
+
+        .head {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            transform-origin: 50% 62%;
+            transform-style: preserve-3d;
+            will-change: transform;
+            animation: float 5s ease-in-out infinite;
+        }
+
+        .head svg {
+            display: block;
+            width: 100%;
+            overflow: visible;
+            filter: drop-shadow(0 22px 18px rgb(87 63 47 / 12%));
+        }
+
+        .pupil {
+            will-change: transform;
+            transition: opacity 100ms ease;
+        }
+
+        .ground-shadow {
+            width: 190px;
+            height: 16px;
+            margin-top: 7px;
+            border-radius: 50%;
+            background: rgb(111 87 68 / 11%);
+            filter: blur(9px);
+            animation: shadow 5s ease-in-out infinite;
+        }
+
+        #eye-left,
+        #eye-right {
+            transform-box: fill-box;
+            transform-origin: center;
+            transition: transform 220ms ease;
+        }
+
+        .funny-mouth,
+        .funny-brow {
+            opacity: 0;
+            transition: opacity 160ms ease;
+        }
+
+        .funny-mouth .tongue {
+            transform-box: fill-box;
+            transform-origin: 50% 0;
+        }
+
+        .bear.is-silly #eye-left {
+            transform: scaleY(0.65);
+        }
+
+        .bear.is-silly #eye-right {
+            transform: scaleY(0.78);
+        }
+
+        .bear.is-silly #smile,
+        .bear.is-silly #nose {
+            opacity: 0;
+        }
+
+        .bear.is-silly .funny-mouth,
+        .bear.is-silly .funny-brow {
+            opacity: 1;
+        }
+
+        .bear.is-silly .tongue {
+            animation: tongue-wiggle 450ms ease-in-out infinite alternate;
+        }
+
+        .hint {
+            margin: 2rem 0 0;
+            color: #b7c8e8;
+            font-size: 0.9rem;
+            letter-spacing: 0.025em;
+        }
+
+        @keyframes float {
+            0%, 100% { translate: 0 0; }
+            50% { translate: 0 -7px; }
+        }
+
+        @keyframes shadow {
+            0%, 100% { scale: 1; opacity: 0.8; }
+            50% { scale: 0.92; opacity: 0.55; }
+        }
+
+        @keyframes tongue-wiggle {
+            from { rotate: -7deg; }
+            to { rotate: 7deg; }
+        }
+
+        @keyframes star-twinkle {
+            from { opacity: 0.65; }
+            to { opacity: 1; }
+        }
+
+        @keyframes asteroid-pass {
+            from { transform: translate3d(-12vw, 12vh, 0) rotate(0); }
+            to { transform: translate3d(125vw, -18vh, 0) rotate(480deg); }
+        }
+
+        @keyframes fracture-life {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+            12% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+            70% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+        }
+
+        @keyframes rocket-thrust {
+            from { transform: translateX(-50%) scaleY(0.72) scaleX(0.88); }
+            to { transform: translateX(-50%) scaleY(1.12) scaleX(1.08); }
+        }
+
+        @keyframes bear-pair-launch {
+            0% { transform: translate(0, 0) rotate(0) scale(1); }
+            18% { transform: translateX(92%) rotate(360deg) scale(0.82); }
+            36% { transform: translate(0, 0) rotate(720deg) scale(0.82); }
+            100% { transform: translateY(-130vh) rotate(1080deg) scale(0.94); }
+        }
+
+        @keyframes alien-pair-launch {
+            0% { transform: translate(0, 0) rotate(0) scale(1); }
+            18% { transform: translateX(-92%) rotate(-360deg) scale(0.82); }
+            36% { transform: translate(0, 0) rotate(-720deg) scale(0.82); }
+            100% { transform: translateY(-130vh) rotate(-1080deg) scale(0.94); }
+        }
+
+        @media (max-height: 650px) {
+            .caption { margin-bottom: 0.6rem; }
+            .bear, .alien {
+                width: min(42vw, 300px);
+                flex-basis: min(42vw, 300px);
+            }
+            .ground-shadow { margin-top: 12px; }
+            .hint { margin-top: 1rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+            }
+
+            .stars,
+            .asteroid {
+                animation: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="space-background" aria-hidden="true">
+        <div class="stars"></div>
+        <div class="earth"></div>
+        <div class="asteroid asteroid-one"></div>
+        <div class="asteroid asteroid-two"></div>
+        <div class="asteroid asteroid-three"></div>
+        <div class="asteroid asteroid-four"></div>
+        <canvas class="magic-trail" id="magic-trail" aria-hidden="true"></canvas>
+    </div>
+    <main>
+        <section class="scene" aria-label="Un orsetto astronauta e un alieno nello spazio">
+            <p class="caption">Equipaggio spaziale</p>
+            <div class="characters" id="characters">
+                <div class="bear" id="bear">
+                    <div class="rocket-flame" aria-hidden="true"></div>
+                    <div class="head" id="head">
+                        <svg viewBox="0 0 400 360" role="img" aria-labelledby="bear-title">
+                            <title id="bear-title">Testa di un orsetto sorridente con casco spaziale</title>
+                            <defs>
+                                <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0" stop-color="#f0bd8e"/>
+                                    <stop offset="1" stop-color="#cf8b5d"/>
+                                </linearGradient>
+                                <linearGradient id="inner-ear" x1="0" y1="0" x2="0.8" y2="1">
+                                    <stop offset="0" stop-color="#f5d5ba"/>
+                                    <stop offset="1" stop-color="#eab99a"/>
+                                </linearGradient>
+                                <linearGradient id="helmet-rim" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0" stop-color="#fff"/>
+                                    <stop offset=".45" stop-color="#b9d8e8"/>
+                                    <stop offset="1" stop-color="#718fa9"/>
+                                </linearGradient>
+                            </defs>
+                            <ellipse cx="200" cy="185" rx="174" ry="165" fill="#b9e8ff" fill-opacity=".08" stroke="url(#helmet-rim)" stroke-width="12"/>
+                            <ellipse cx="93" cy="93" rx="57" ry="60" fill="#c98658"/>
+                            <ellipse cx="307" cy="93" rx="57" ry="60" fill="#c98658"/>
+                            <ellipse cx="94" cy="95" rx="34" ry="36" fill="url(#inner-ear)"/>
+                            <ellipse cx="306" cy="95" rx="34" ry="36" fill="url(#inner-ear)"/>
+                            <path d="M200 45c-92 0-151 67-151 158 0 83 62 132 151 132s151-49 151-132C351 112 292 45 200 45Z" fill="url(#fur)"/>
+                            <ellipse cx="200" cy="230" rx="105" ry="74" fill="#f7e3cb"/>
+                            <ellipse cx="139" cy="207" rx="22" ry="12" fill="#df997d" opacity=".52"/>
+                            <ellipse cx="261" cy="207" rx="22" ry="12" fill="#df997d" opacity=".52"/>
+                            <ellipse id="eye-left" cx="145" cy="163" rx="29" ry="35" fill="#fffaf2"/>
+                            <ellipse id="eye-right" cx="255" cy="163" rx="29" ry="35" fill="#fffaf2"/>
+                            <g class="pupil" id="pupil-left">
+                                <ellipse cx="145" cy="166" rx="12" ry="17" fill="#493631"/>
+                                <circle cx="149" cy="159" r="4.5" fill="#fffaf2"/>
+                            </g>
+                            <g class="pupil" id="pupil-right">
+                                <ellipse cx="255" cy="166" rx="12" ry="17" fill="#493631"/>
+                                <circle cx="259" cy="159" r="4.5" fill="#fffaf2"/>
+                            </g>
+                            <path id="nose" d="M184 211c0-10 7-17 16-17s16 7 16 17c0 11-16 20-16 20s-16-9-16-20Z" fill="#69443c"/>
+                            <path id="smile" d="M200 229c-1 16-14 24-29 17m29-17c1 16 14 24 29 17" fill="none" stroke="#69443c" stroke-linecap="round" stroke-width="7"/>
+                            <path class="funny-brow" d="m113 119 43-10m88 10 43-10" fill="none" stroke="#69443c" stroke-linecap="round" stroke-width="8"/>
+                            <g class="funny-mouth">
+                                <ellipse cx="200" cy="234" rx="27" ry="19" fill="#69443c"/>
+                                <path class="tongue" d="M186 242c0 20 7 33 16 33s16-13 16-33Z" fill="#e78383"/>
+                                <path d="M202 250v13" stroke="#c85f6a" stroke-linecap="round" stroke-width="3"/>
+                            </g>
+                            <ellipse cx="200" cy="185" rx="166" ry="157" fill="#b9e8ff" fill-opacity=".055" stroke="#f4fbff" stroke-opacity=".85" stroke-width="5" pointer-events="none"/>
+                            <path d="M75 91c26-38 64-59 106-65" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity=".75" stroke-width="7" pointer-events="none"/>
+                            <path d="M77 298c29 28 68 42 123 42s94-14 123-42" fill="none" stroke="url(#helmet-rim)" stroke-linecap="round" stroke-width="13" pointer-events="none"/>
+                            <circle cx="29" cy="184" r="15" fill="url(#helmet-rim)" stroke="#effaff" stroke-width="4" pointer-events="none"/>
+                            <circle cx="371" cy="184" r="15" fill="url(#helmet-rim)" stroke="#effaff" stroke-width="4" pointer-events="none"/>
+                            <circle cx="29" cy="184" r="5" fill="#59718b" pointer-events="none"/>
+                            <circle cx="371" cy="184" r="5" fill="#59718b" pointer-events="none"/>
+                        </svg>
+                    </div>
+                    <div class="ground-shadow" aria-hidden="true"></div>
+                </div>
+                <div class="alien" id="alien">
+                    <div class="rocket-flame alien-rocket-flame" aria-hidden="true"></div>
+                    <svg viewBox="0 0 400 360" role="img" aria-labelledby="alien-title">
+                        <title id="alien-title">Alieno verde sorridente con occhi grandi</title>
+                        <defs>
+                            <linearGradient id="alien-skin" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0" stop-color="#b5f38d"/>
+                                <stop offset="1" stop-color="#58bd76"/>
+                            </linearGradient>
+                            <linearGradient id="alien-helmet-rim" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0" stop-color="#fff"/>
+                                <stop offset=".45" stop-color="#b9d8e8"/>
+                                <stop offset="1" stop-color="#718fa9"/>
+                            </linearGradient>
+                        </defs>
+                        <ellipse cx="200" cy="185" rx="174" ry="165" fill="#b9e8ff" fill-opacity=".08" stroke="url(#alien-helmet-rim)" stroke-width="12"/>
+                        <path d="M129 91 89 51l-4 63m186-23 40-40 4 63" fill="url(#alien-skin)" stroke="#438e68" stroke-linejoin="round" stroke-width="8"/>
+                        <path d="M200 49c-87 0-144 67-144 154 0 80 58 128 144 128s144-48 144-128C344 116 287 49 200 49Z" fill="url(#alien-skin)"/>
+                        <ellipse class="alien-eye" cx="143" cy="166" rx="43" ry="61"/>
+                        <ellipse class="alien-eye" cx="257" cy="166" rx="43" ry="61"/>
+                        <g class="alien-pupil" id="alien-pupil-left">
+                            <ellipse cx="150" cy="177" rx="24" ry="38"/>
+                            <ellipse class="alien-eye-glint" cx="142" cy="153" rx="10" ry="15"/>
+                        </g>
+                        <g class="alien-pupil" id="alien-pupil-right">
+                            <ellipse cx="264" cy="177" rx="24" ry="38"/>
+                            <ellipse class="alien-eye-glint" cx="256" cy="153" rx="10" ry="15"/>
+                        </g>
+                        <path class="alien-smile" d="M169 257c17 18 45 18 62 0"/>
+                        <ellipse cx="200" cy="185" rx="166" ry="157" fill="#b9e8ff" fill-opacity=".055" stroke="#f4fbff" stroke-opacity=".85" stroke-width="5" pointer-events="none"/>
+                        <path d="M75 91c26-38 64-59 106-65" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity=".75" stroke-width="7" pointer-events="none"/>
+                        <path d="M77 298c29 28 68 42 123 42s94-14 123-42" fill="none" stroke="url(#alien-helmet-rim)" stroke-linecap="round" stroke-width="13" pointer-events="none"/>
+                        <circle cx="29" cy="184" r="15" fill="url(#alien-helmet-rim)" stroke="#effaff" stroke-width="4" pointer-events="none"/>
+                        <circle cx="371" cy="184" r="15" fill="url(#alien-helmet-rim)" stroke="#effaff" stroke-width="4" pointer-events="none"/>
+                        <circle cx="29" cy="184" r="5" fill="#59718b" pointer-events="none"/>
+                        <circle cx="371" cy="184" r="5" fill="#59718b" pointer-events="none"/>
+                    </svg>
+                    <div class="ground-shadow" aria-hidden="true"></div>
+                </div>
+            </div>
+            <p class="hint">Passa sull'orsetto per la linguaccia | Clicca l'orso per il decollo | Doppio clic alieno: partenza insieme | Clicca un asteroide per farlo cadere</p>
+        </section>
+    </main>
+    <script>
+        const head = document.querySelector("#head");
+        const bear = document.querySelector("#bear");
+        const alien = document.querySelector("#alien");
+        const characters = document.querySelector("#characters");
+        const spaceBackground = document.querySelector(".space-background");
+        const trailCanvas = document.querySelector("#magic-trail");
+        const trailContext = trailCanvas.getContext("2d");
+        const alienPupils = [
+            document.querySelector("#alien-pupil-left"),
+            document.querySelector("#alien-pupil-right")
+        ];
+        const pupils = [
+            document.querySelector("#pupil-left"),
+            document.querySelector("#pupil-right")
+        ];
+        const pointer = {
+            x: 0,
+            y: 0,
+            clientX: window.innerWidth / 2,
+            clientY: window.innerHeight / 2
+        };
+        const bearPosition = { x: 0, y: 0 };
+        const alienPosition = { x: 0, y: 0 };
+        const headPose = { x: 0, y: 0, z: 0 };
+        const eyesPose = { x: 0, y: 0 };
+        const alienEyesPose = { x: 0, y: 0 };
+        const trail = [];
+        const sparkles = [];
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let previousTime = 0;
+        let lastSparkleTime = 0;
+        let launching = false;
+        let pairLaunching = false;
+        let launchStart = 0;
+        let launchReturnStart = 0;
+        let launchOriginX = 0;
+        let launchOriginY = 0;
+
+        function resizeTrail() {
+            const pixelRatio = window.devicePixelRatio || 1;
+            trailCanvas.width = Math.round(window.innerWidth * pixelRatio);
+            trailCanvas.height = Math.round(window.innerHeight * pixelRatio);
+            trailContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        }
+
+        function trackPointer(event) {
+            pointer.x = (event.clientX / window.innerWidth - 0.5) * 2;
+            pointer.y = (event.clientY / window.innerHeight - 0.5) * 2;
+            pointer.clientX = event.clientX;
+            pointer.clientY = event.clientY;
+        }
+
+        resizeTrail();
+        window.addEventListener("resize", resizeTrail);
+        document.querySelectorAll(".asteroid").forEach((asteroid) => {
+            asteroid.addEventListener("click", async () => {
+                if (asteroid.dataset.falling === "true") return;
+                asteroid.dataset.falling = "true";
+
+                const bounds = asteroid.getBoundingClientRect();
+                const orbit = asteroid.getAnimations().find((animation) => animation.animationName === "asteroid-pass");
+                const orbitDuration = Number.parseFloat(getComputedStyle(asteroid).animationDuration) * 1000;
+                const orbitProgress = orbit?.effect?.getComputedTiming().progress ?? 0;
+                const resumeDelay = orbitDuration ? -(orbitProgress * orbitDuration) : "";
+
+                orbit?.cancel();
+                asteroid.style.position = "fixed";
+                asteroid.style.left = `${bounds.left}px`;
+                asteroid.style.top = `${bounds.top}px`;
+                asteroid.style.width = `${bounds.width}px`;
+                asteroid.style.margin = "0";
+                asteroid.style.zIndex = "10";
+
+                const dropDistance = Math.max(0, window.innerHeight - bounds.top - bounds.height - 70);
+                const fall = asteroid.animate([
+                    { transform: "translate3d(0, 0, 0) scale(1) rotate(0)", offset: 0 },
+                    { transform: "translate3d(0, -18px, 160px) scale(2.4) rotate(18deg)", offset: 0.22 },
+                    { transform: `translate3d(0, ${dropDistance}px, 220px) scale(2.8) rotate(420deg)`, offset: 1 }
+                ], {
+                    duration: 1450,
+                    easing: "cubic-bezier(.45, 0, .8, .45)",
+                    fill: "forwards"
+                });
+                await fall.finished;
+                asteroid.style.visibility = "hidden";
+
+                const fracture = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                fracture.setAttribute("class", "fracture");
+                fracture.setAttribute("viewBox", "0 0 100 100");
+                fracture.setAttribute("aria-hidden", "true");
+                const crack = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                crack.setAttribute("d", "M50 4 44 31 27 19 36 42 13 40 34 52 17 70 42 60 39 91 53 66 69 84 63 58 89 63 67 48 85 31 59 40 50 4");
+                fracture.append(crack);
+                fracture.style.left = `${bounds.left + bounds.width / 2}px`;
+                fracture.style.top = `${window.innerHeight - 70}px`;
+                spaceBackground.append(fracture);
+                await new Promise((resolve) => window.setTimeout(resolve, 2000));
+
+                fracture.remove();
+                fall.cancel();
+                asteroid.style.removeProperty("position");
+                asteroid.style.removeProperty("left");
+                asteroid.style.removeProperty("top");
+                asteroid.style.removeProperty("width");
+                asteroid.style.removeProperty("margin");
+                asteroid.style.removeProperty("z-index");
+                asteroid.style.removeProperty("visibility");
+                if (resumeDelay) asteroid.style.animationDelay = `${resumeDelay}ms`;
+                delete asteroid.dataset.falling;
+            });
+        });
+        bear.addEventListener("pointerenter", () => bear.classList.add("is-silly"));
+        bear.addEventListener("pointerleave", () => bear.classList.remove("is-silly"));
+        bear.addEventListener("click", () => {
+            if (launching) return;
+
+            launching = true;
+            pairLaunching = false;
+            launchStart = performance.now();
+            launchReturnStart = 0;
+            launchOriginX = bearPosition.x;
+            launchOriginY = bearPosition.y;
+            bear.classList.remove("is-silly");
+            bear.classList.add("is-launching");
+        });
+        alien.addEventListener("dblclick", () => {
+            if (launching) return;
+
+            launching = true;
+            pairLaunching = true;
+            bearPosition.x = 0;
+            bearPosition.y = 0;
+            alienPosition.x = 0;
+            alienPosition.y = 0;
+            bear.style.transform = "translate3d(0, 0, 0)";
+            alien.style.transform = "translate3d(0, 0, 0)";
+            bear.classList.remove("is-silly");
+            characters.classList.add("is-pair-launching");
+        });
+        characters.addEventListener("animationend", (event) => {
+            if (!pairLaunching || event.target !== bear || event.animationName !== "bear-pair-launch") return;
+
+            pairLaunching = false;
+            launching = false;
+            bearPosition.x = 0;
+            bearPosition.y = 0;
+            pointer.x = 0;
+            pointer.y = 0;
+            bear.style.transform = "translate3d(0, 0, 0)";
+            alien.style.transform = "translate3d(0, 0, 0)";
+            alienPosition.x = 0;
+            alienPosition.y = 0;
+            characters.classList.remove("is-pair-launching");
+        });
+        window.addEventListener("pointermove", trackPointer, { passive: true });
+
+        function drawMagicTrail(time, centerX, centerY) {
+            const context = trailContext;
+            const lifetime = launching ? 1500 : reducedMotion ? 360 : 900;
+            const previousPoint = trail[trail.length - 1];
+            const distance = previousPoint
+                ? Math.hypot(centerX - previousPoint.x, centerY - previousPoint.y)
+                : 0;
+
+            if (distance > 2.5) {
+                trail.push({ x: centerX, y: centerY, time });
+                if ((distance > 9 || launching) && time - lastSparkleTime > (launching ? 20 : 30)) {
+                    sparkles.push({
+                        x: centerX,
+                        y: centerY,
+                        vx: (Math.random() - 0.5) * (launching ? 2 : 0.6),
+                        vy: launching ? 1 + Math.random() * 2 : -0.5 - Math.random() * 0.8,
+                        size: launching ? 2.5 + Math.random() * 4 : 1.5 + Math.random() * 2.5,
+                        time
+                    });
+                    lastSparkleTime = time;
+                }
+            }
+
+            while (trail.length && time - trail[0].time > lifetime) {
+                trail.shift();
+            }
+
+            context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            context.lineCap = "round";
+            context.lineJoin = "round";
+
+            for (let index = 1; index < trail.length; index += 1) {
+                const start = trail[index - 1];
+                const end = trail[index];
+                const age = time - end.time;
+                const opacity = Math.max(0, 1 - age / lifetime);
+                if (opacity === 0) continue;
+
+                context.beginPath();
+                context.moveTo(start.x, start.y);
+                context.lineTo(end.x, end.y);
+                context.strokeStyle = `rgba(132, 190, 255, ${opacity * 0.22})`;
+                context.lineWidth = 12 * opacity;
+                context.shadowColor = `rgba(177, 137, 255, ${opacity * 0.9})`;
+                context.shadowBlur = 18 * opacity;
+                context.stroke();
+                context.strokeStyle = `rgba(203, 231, 255, ${opacity * 0.85})`;
+                context.lineWidth = 2.2 * opacity;
+                context.shadowColor = `rgba(132, 220, 255, ${opacity})`;
+                context.shadowBlur = 8 * opacity;
+                context.stroke();
+            }
+
+            context.shadowBlur = 0;
+            for (let index = sparkles.length - 1; index >= 0; index -= 1) {
+                const sparkle = sparkles[index];
+                const age = time - sparkle.time;
+                const opacity = 1 - age / lifetime;
+                if (opacity <= 0) {
+                    sparkles.splice(index, 1);
+                    continue;
+                }
+
+                sparkle.x += sparkle.vx;
+                sparkle.y += sparkle.vy;
+                context.beginPath();
+                context.arc(sparkle.x, sparkle.y, sparkle.size * opacity, 0, Math.PI * 2);
+                context.fillStyle = `rgba(231, 220, 255, ${opacity})`;
+                context.shadowColor = `rgba(137, 209, 255, ${opacity})`;
+                context.shadowBlur = 12 * opacity;
+                context.fill();
+            }
+
+            context.shadowBlur = 0;
+        }
+
+        function animate(time) {
+            const elapsed = previousTime ? Math.min(time - previousTime, 50) : 0;
+            previousTime = time;
+            if (pairLaunching) {
+                // CSS animates both figures through the entwining takeoff.
+            } else if (launching) {
+                const ascentProgress = Math.min((time - launchStart) / 3000, 1);
+                const ascentEase = ascentProgress * ascentProgress * (3 - 2 * ascentProgress);
+
+                if (ascentProgress < 1) {
+                    const launchY = launchOriginY - ascentEase * (window.innerHeight + bear.offsetHeight);
+                    const wobble = (1 - ascentProgress) * Math.sin(time / 42) * 2;
+                    bear.style.transform = `translate3d(${launchOriginX + wobble}px, ${launchY}px, 0) rotate(${Math.sin(time / 55) * 2}deg) scale(${1 + ascentProgress * 0.14})`;
+                } else {
+                    if (!launchReturnStart) {
+                        launchReturnStart = time;
+                        bear.classList.remove("is-launching");
+                    }
+
+                    const returnProgress = Math.min((time - launchReturnStart) / 1200, 1);
+                    const returnEase = returnProgress * returnProgress * (3 - 2 * returnProgress);
+                    const launchX = launchOriginX * (1 - returnEase);
+                    const launchY = launchOriginY * (1 - returnEase) - (1 - returnEase) * (window.innerHeight + bear.offsetHeight);
+                    bear.style.transform = `translate3d(${launchX}px, ${launchY}px, 0) scale(${1 + (1 - returnProgress) * 0.14})`;
+
+                    if (returnProgress === 1) {
+                        launching = false;
+                        launchStart = 0;
+                        launchReturnStart = 0;
+                        bearPosition.x = 0;
+                        bearPosition.y = 0;
+                        pointer.x = 0;
+                        pointer.y = 0;
+                        bear.style.transform = "translate3d(0, 0, 0)";
+                        bear.classList.remove("is-launching");
+                    }
+                }
+            } else {
+                const travelX = pointer.x * Math.min(window.innerWidth * 0.23, 180);
+                const travelY = pointer.y * Math.min(window.innerHeight * 0.2, 120);
+                const travelEase = reducedMotion ? 1 : 1 - Math.exp(-elapsed / 280);
+                const alienTravelEase = reducedMotion ? 1 : 1 - Math.exp(-elapsed / 720);
+                bearPosition.x += (travelX - bearPosition.x) * travelEase;
+                bearPosition.y += (travelY - bearPosition.y) * travelEase;
+                bear.style.transform = `translate3d(${bearPosition.x}px, ${bearPosition.y}px, 0)`;
+                alienPosition.x += (travelX - alienPosition.x) * alienTravelEase;
+                alienPosition.y += (travelY - alienPosition.y) * alienTravelEase;
+                alien.style.transform = `translate3d(${alienPosition.x}px, ${alienPosition.y}px, 0)`;
+            }
+
+            const bearBounds = bear.getBoundingClientRect();
+            drawMagicTrail(time, bearBounds.left + bearBounds.width / 2, bearBounds.top + bearBounds.height / 2);
+
+            const headTargetX = -pointer.y * 13;
+            const headTargetY = pointer.x * 17;
+            const headTargetZ = pointer.x * pointer.y * -7;
+            const eyeTargetX = pointer.x * 8;
+            const eyeTargetY = pointer.y * 7;
+            const headEase = reducedMotion ? 1 : 1 - Math.exp(-elapsed / 380);
+            const eyeEase = reducedMotion ? 1 : 1 - Math.exp(-elapsed / 110);
+            const alienBounds = alien.getBoundingClientRect();
+            const alienTargetX = Math.max(-14, Math.min(14, (pointer.clientX - (alienBounds.left + alienBounds.width / 2)) / alienBounds.width * 28));
+            const alienTargetY = Math.max(-14, Math.min(14, (pointer.clientY - (alienBounds.top + alienBounds.height / 2)) / alienBounds.height * 28));
+            const alienEyeEase = reducedMotion ? 1 : 1 - Math.exp(-elapsed / 150);
+
+            headPose.x += (headTargetX - headPose.x) * headEase;
+            headPose.y += (headTargetY - headPose.y) * headEase;
+            headPose.z += (headTargetZ - headPose.z) * headEase;
+            eyesPose.x += (eyeTargetX - eyesPose.x) * eyeEase;
+            eyesPose.y += (eyeTargetY - eyesPose.y) * eyeEase;
+            alienEyesPose.x += (alienTargetX - alienEyesPose.x) * alienEyeEase;
+            alienEyesPose.y += (alienTargetY - alienEyesPose.y) * alienEyeEase;
+
+            head.style.transform = `rotateX(${headPose.x}deg) rotateY(${headPose.y}deg) rotateZ(${headPose.z}deg)`;
+            alienPupils.forEach((pupil) => {
+                pupil.style.transform = `translate(${alienEyesPose.x}px, ${alienEyesPose.y}px)`;
+            });
+            const sillyOffset = bear.classList.contains("is-silly") ? 7 : 0;
+            pupils[0].style.transform = `translate(${eyesPose.x + sillyOffset}px, ${eyesPose.y}px)`;
+            pupils[1].style.transform = `translate(${eyesPose.x - sillyOffset}px, ${eyesPose.y}px)`;
+
+            window.requestAnimationFrame(animate);
+        }
+
+        window.requestAnimationFrame(animate);
+    </script>
+</body>
+</html>
